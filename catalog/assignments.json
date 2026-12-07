@@ -1,0 +1,22 @@
+{
+  "cohort": "2026-cohort-1",
+  "assignments": {
+    "a1-brand-kit": {
+      "title": "A1 - Your brand kit",
+      "opensAt": null,
+      "closesAt": null
+    },
+    "a2-brand-voice": {
+      "title": "A2 - Your brand voice",
+      "opensAt": null,
+      "closesAt": null
+    }
+  },
+  "projects": {
+    "p1-first-project": {
+      "title": "P1 - First project",
+      "opensAt": null,
+      "closesAt": null
+    }
+  }
+}

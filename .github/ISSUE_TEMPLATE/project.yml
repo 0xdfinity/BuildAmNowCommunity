@@ -1,0 +1,44 @@
+name: Project submission
+description: Send a finished project for checking and review.
+title: "[Project] "
+labels: ["submission"]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project
+      description: Pick the project this work is for.
+      options:
+        - p1-first-project
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repo link
+      description: Your GitHub repository for this work.
+      placeholder: https://github.com/...
+    validations:
+      required: true
+  - type: input
+    id: live
+    attributes:
+      label: Project link
+      description: The live site or file you want reviewed.
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What you built
+      description: What it does, who it is for, what you learned.
+    validations:
+      required: true
+  - type: checkboxes
+    id: promise
+    attributes:
+      label: Before you send
+      options:
+        - label: I did this work myself or with my AI tools, and I can explain what it does.
+          required: true

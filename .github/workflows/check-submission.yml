@@ -1,0 +1,95 @@
+name: Check submission
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+            const body = issue.body || '';
+
+            const field = name => {
+              const match = body.match(new RegExp(`### ${name}\\s*\\n+([\\s\\S]*?)(?=\\n### |$)`));
+              return match ? match[1].trim() : '';
+            };
+
+            const catalog = JSON.parse(fs.readFileSync('catalog/assignments.json', 'utf8'));
+            const id = field('Assignment') || field('Project');
+            const entry = { ...(catalog.assignments || {}), ...(catalog.projects || {}) }[id];
+
+            const ensureLabel = async label => {
+              try {
+                await github.rest.issues.getLabel({ owner, repo, name: label });
+              } catch {
+                await github.rest.issues.createLabel({ owner, repo, name: label, color: 'ededed' });
+              }
+            };
+
+            const label = async name => {
+              await ensureLabel(name);
+              await github.rest.issues.addLabels({ owner, repo, issue_number: issue.number, labels: [name] });
+            };
+
+            const comment = text => github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: text });
+
+            if (!entry) {
+              await label('needs-review');
+              await comment(`I could not find **${id || 'this assignment'}** in the catalog yet. A mentor will check it by hand.`);
+              return;
+            }
+
+            const now = new Date();
+            if (entry.opensAt && now < new Date(entry.opensAt)) {
+              await comment(`**${entry.title}** does not open until ${entry.opensAt}. Come back then.`);
+              return;
+            }
+            if (entry.closesAt && now > new Date(entry.closesAt)) {
+              await label('late');
+              await comment(`**${entry.title}** closed on ${entry.closesAt}. This arrived late, so a mentor has to decide.`);
+              return;
+            }
+
+            const links = [...new Set(body.match(/https?:\/\/[^\s)>\]]+/g) || [])];
+            if (!links.length) {
+              await label('needs-review');
+              await comment('I could not find a link in this issue. Add your repo link and your live link, then edit the issue.');
+              return;
+            }
+
+            const results = await Promise.all(links.map(async url => {
+              try {
+                const response = await fetch(url, {
+                  method: 'GET',
+                  redirect: 'follow',
+                  signal: AbortSignal.timeout(15000),
+                  headers: { 'user-agent': 'BuildAmNow-checker' }
+                });
+                return { url, ok: response.status < 400, status: response.status };
+              } catch (error) {
+                return { url, ok: false, status: error.message };
+              }
+            }));
+
+            const lines = results.map(r => `- ${r.ok ? 'works' : 'failed'} (${r.status}) ${r.url}`).join('\n');
+            const broken = results.filter(r => !r.ok);
+
+            if (broken.length) {
+              await label('needs-review');
+              await comment(`Checked the links for **${entry.title}**:\n\n${lines}\n\nFix the ones that failed, then edit this issue to run the check again.`);
+            } else {
+              await label('auto-passed');
+              await comment(`All links work for **${entry.title}**:\n\n${lines}\n\nA mentor will review it next.`);
+            }
