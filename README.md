@@ -1,46 +1,66 @@
 # BuildAmNow Community Submissions
 
-Assignment and project submissions from BuildAmNow members, checked by a bot and reviewed by a mentor before they count.
+The record store for member submissions: the platform writes here, the reviewer grades here, and members see the result on the website.
 
 ## How it works
 
-1. You open an issue with the assignment form.
-2. You paste your repo link, your live link, and a line about what you built.
-3. A GitHub Action checks the links and labels the issue.
-4. A mentor reads it and labels it `passed` or `failed`.
-5. Passed work is recorded in `records/` and feeds your portfolio and resume.
+1. An admin opens an assignment on the platform (dates, skills, rubric).
+2. A member submits on the website: repo link, live link, files, notes.
+3. The backend writes the submission here as files under `submissions/`.
+4. The reviewer (an AI agent run by BuildAmNow) grades it against the rubric and writes a review under `reviews/`.
+5. The platform shows the verdict and the feedback to the member. `pass` updates their portfolio and resume.
 
-## For members
+Members never use GitHub. No issues, no forks, no pull requests. This repo is a machine-run archive.
 
-- [Submit an assignment](../../issues/new?template=assignment.yml)
-- [Submit a project](../../issues/new?template=project.yml)
+## Layout
 
-Rules: send your own work, keep the links public, one issue per submission. If a link breaks, edit the issue and the bot re-checks it.
+```
+catalog/assignments.json    what exists, when it opens and closes, which skills it grants
+rubrics/<assignment>.md     how each submission is graded
+submissions/<cohort>/<member>/<assignment>/submission.json
+reviews/<cohort>/<member>/<assignment>.json
+scripts/validate.py         checks every record before it is accepted
+```
 
-## For mentors
+## Submission record
 
-- Open the `needs-review` issues.
-- Read the work, leave a comment with feedback.
-- Add `passed` to approve, or `failed` to send it back.
+```json
+{
+  "member": "malik-yusuf",
+  "memberName": "Malik Yusuf",
+  "cohort": "2026-cohort-1",
+  "assignment": "a1-brand-kit",
+  "submittedAt": "2026-12-08T10:00:00Z",
+  "repoUrl": "https://github.com/example/work",
+  "liveUrl": "https://example.com",
+  "notes": "What I built and what I am proud of.",
+  "files": []
+}
+```
 
-Approving writes a record file to `records/<member>/<assignment>.json`.
+## Review record
+
+```json
+{
+  "member": "malik-yusuf",
+  "cohort": "2026-cohort-1",
+  "assignment": "a1-brand-kit",
+  "reviewedAt": "2026-12-08T12:00:00Z",
+  "reviewer": "BuildAmNow reviewer",
+  "verdict": "pass",
+  "score": 82,
+  "feedback": "What worked, what to fix, what comes next.",
+  "skillsVerified": ["Brand strategy"]
+}
+```
+
+`verdict` is one of `pass`, `redo`, or `fail`. `redo` means the member can fix it and submit again.
 
 ## For admins
 
-- Assignments live in `catalog/assignments.json`: title, `opensAt`, `closesAt`.
-- The dropdown in `.github/ISSUE_TEMPLATE/assignment.yml` must use the same ids.
-- Leave `opensAt` or `closesAt` as `null` to keep the window always open.
-- Labels used by the workflows: `submission`, `auto-passed`, `needs-review`, `late`, `passed`, `failed`.
-
-## Structure
-
-```
-.github/
-  ISSUE_TEMPLATE/       assignment and project forms
-  workflows/            link checks and pass records
-catalog/assignments.json  the assignment list and their windows
-records/                one JSON record per passed submission
-```
+- Add an assignment to `catalog/assignments.json` with `opensAt` / `closesAt` (`null` means always open), the skills it grants, and its rubric path.
+- Write the rubric in `rubrics/`. The reviewer follows it exactly.
+- Every push runs `scripts/validate.py`. A red check means a record is malformed and will not reach the member.
 
 ## License
 

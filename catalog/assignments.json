@@ -4,19 +4,25 @@
     "a1-brand-kit": {
       "title": "A1 - Your brand kit",
       "opensAt": null,
-      "closesAt": null
+      "closesAt": null,
+      "skills": ["Brand strategy"],
+      "rubric": "rubrics/a1-brand-kit.md"
     },
     "a2-brand-voice": {
       "title": "A2 - Your brand voice",
       "opensAt": null,
-      "closesAt": null
+      "closesAt": null,
+      "skills": ["Brand voice"],
+      "rubric": "rubrics/a1-brand-kit.md"
     }
   },
   "projects": {
     "p1-first-project": {
       "title": "P1 - First project",
       "opensAt": null,
-      "closesAt": null
+      "closesAt": null,
+      "skills": ["Project delivery"],
+      "rubric": "rubrics/a1-brand-kit.md"
     }
   }
 }
