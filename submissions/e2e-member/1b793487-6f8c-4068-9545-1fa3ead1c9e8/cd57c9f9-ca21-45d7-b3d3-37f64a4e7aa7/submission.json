@@ -5,5 +5,8 @@
   "submittedAt": "2026-12-14T10:18:40.686984+00:00",
   "repoUrl": null,
   "liveUrl": null,
-  "notes": "Social test 1"
+  "notes": "Social test 1",
+  "socials": {
+    "x": "https://x.com/e2emember/status/1234567890?utm_source=copy"
+  }
 }
